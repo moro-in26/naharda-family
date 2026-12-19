@@ -225,8 +225,9 @@
 
     var hero = $('hero');
     if (!heroItem) {
-      $('hero-title').textContent = 'خلصتي كل حاجة النهاردة 🎉';
-      $('hero-sub').textContent = 'خدي نفس… أو زوّدي حاجة جديدة من +';
+      var nothing = (tasks.length + events.length + habits.length) === 0;
+      $('hero-title').textContent = nothing ? 'ابدئي بأول حاجة' : 'خلصتي كل حاجة النهاردة 🎉';
+      $('hero-sub').textContent = nothing ? 'دوسي + تحت واكتبي مهمة أو ميعاد أو عادة' : 'خدي نفس… أو زوّدي حاجة جديدة من +';
       hero.classList.add('is-done');
       hide($('hero-btn'));
     } else {
