@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <title>يومي</title>
 </head>
 <body>
@@ -140,6 +140,13 @@
     <span>ملاحظة (اختياري)</span>
     <input id="f-notes" type="text" placeholder="">
   </label>
+  <div class="share-block">
+    <div class="share-switch" id="share-switch">
+      <button data-share="0" class="on">خاص</button>
+      <button data-share="1">مشترك مع العيلة</button>
+    </div>
+    <p class="share-hint" id="share-hint">مش هيظهر للعيلة — بس إنك مشغولة في الميعاد.</p>
+  </div>
   <button class="btn-primary" id="sheet-save">حفظ</button>
   <button class="btn-danger hidden" id="sheet-delete">امسحها</button>
 </div>
@@ -159,6 +166,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
