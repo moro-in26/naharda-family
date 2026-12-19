@@ -137,14 +137,19 @@
     var todayQ = await sb.from('items').select('*').eq('item_date', t);
     if (todayQ.error) throw todayQ.error;
 
-    var undatedQ = await sb.from('items').select('*').is('item_date', null).eq('kind', 'task').eq('done', false);
+    var undatedQ = await sb.from('items').select('*').is('item_date', null);
     if (undatedQ.error) throw undatedQ.error;
 
     var all = (todayQ.data || []).concat(undatedQ.data || []);
     var seen = {};
+    var t2 = todayISO();
     state.items = all.filter(function (it) {
       if (seen[it.id]) return false;
       seen[it.id] = true;
+      if (it.item_date === null) {
+        if (it.kind === 'event') return false;
+        if (it.kind === 'task' && it.done && it.done_on !== t2) return false;
+      }
       return true;
     });
   }
