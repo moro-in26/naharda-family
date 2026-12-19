@@ -12,7 +12,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
   font-size:17px;line-height:1.5;
   max-width:460px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + var(--nav-h) + 20px);
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + var(--nav-h) + 92px);
   min-height:100vh;
 }
 .hidden{display:none !important}
