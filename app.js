@@ -299,19 +299,18 @@
     row.className = 'event';
     var tm = document.createElement('div');
     tm.className = 'time';
-    tm.textContent = it.item_time ? arTime(it.item_time).split(' ')[0] : '—';
+    if (it.item_time) {
+      var tp = arTime(it.item_time).split(' ');
+      tm.innerHTML = tp[0] + '<small>' + (tp[1] || '') + '</small>';
+    } else {
+      tm.textContent = '—';
+    }
     var main = document.createElement('div');
     main.className = 'event-main';
     var t = document.createElement('div');
     t.className = 'event-title';
     t.textContent = it.title;
     main.appendChild(t);
-    if (it.item_time) {
-      var p = document.createElement('span');
-      p.className = 'pill';
-      p.textContent = '⏰ ' + arTime(it.item_time);
-      main.appendChild(p);
-    }
     if (it.notes) {
       var n = document.createElement('div');
       n.className = 'meta-text';
