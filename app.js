@@ -12,6 +12,8 @@
     planId: null,
     items: [],
     profiles: [],
+    busy: [],
+    shared: false,
     view: 'today',
     editing: null,   // item being edited
     kind: 'task'
@@ -139,6 +141,9 @@
 
     var undatedQ = await sb.from('items').select('*').is('item_date', null);
     if (undatedQ.error) throw undatedQ.error;
+
+    var busyQ = await sb.rpc('family_busy', { d: t });
+    if (busyQ.error) { state.busy = []; } else { state.busy = busyQ.data || []; }
 
     var all = (todayQ.data || []).concat(undatedQ.data || []);
     var seen = {};
@@ -284,13 +289,21 @@
     t.className = 'row-title';
     t.textContent = it.title;
     main.appendChild(t);
-    if (it.notes) {
+    if (it.notes || it.shared) {
       var m = document.createElement('div');
       m.className = 'row-meta';
-      var s = document.createElement('span');
-      s.className = 'meta-text';
-      s.textContent = it.notes;
-      m.appendChild(s);
+      if (it.shared) {
+        var sh = document.createElement('span');
+        sh.className = 'tag-shared';
+        sh.textContent = 'مشترك';
+        m.appendChild(sh);
+      }
+      if (it.notes) {
+        var s = document.createElement('span');
+        s.className = 'meta-text';
+        s.textContent = it.notes;
+        m.appendChild(s);
+      }
       main.appendChild(m);
     }
     row.appendChild(chk);
@@ -316,6 +329,14 @@
     t.className = 'event-title';
     t.textContent = it.title;
     main.appendChild(t);
+    if (it.shared) {
+      var sh2 = document.createElement('span');
+      sh2.className = 'tag-shared';
+      sh2.textContent = 'مشترك';
+      sh2.style.marginTop = '6px';
+      sh2.style.display = 'inline-block';
+      main.appendChild(sh2);
+    }
     if (it.notes) {
       var n = document.createElement('div');
       n.className = 'meta-text';
@@ -350,14 +371,15 @@
   function renderFamily() {
     var list = $('family-list');
     list.innerHTML = '';
-    var today = state.items;
-    var others = state.profiles;
+    var busyBy = {};
+    (state.busy || []).forEach(function (b) {
+      busyBy[b.owner] = busyBy[b.owner] || [];
+      busyBy[b.owner].push(b.t);
+    });
 
-    others.forEach(function (p) {
-      var mine = today.filter(function (i) { return i.owner === p.id; });
-      var openT = mine.filter(function (i) { return i.kind === 'task' && !isDoneToday(i); }).length;
-      var evs = mine.filter(function (i) { return i.kind === 'event' && i.item_time; })
-        .sort(function (a, b) { return minutesOf(a.item_time) - minutesOf(b.item_time); });
+    state.profiles.forEach(function (p) {
+      var sharedItems = state.items.filter(function (i) { return i.owner === p.id && i.shared; });
+      var busyCount = (busyBy[p.id] || []).length;
 
       var row = document.createElement('li');
       row.className = 'family-row';
@@ -372,26 +394,35 @@
       var sub = document.createElement('div');
       sub.className = 'fam-sub';
       var bits = [];
-      if (openT) bits.push(openT + ' مهام');
-      if (evs.length) bits.push('بعدها ' + arTime(evs[0].item_time).split(' ')[0] + ' ' + evs[0].title);
+      if (busyCount) bits.push(busyCount + (busyCount === 1 ? ' ميعاد' : ' مواعيد'));
+      if (sharedItems.length) bits.push(sharedItems.length + ' مشترك');
       sub.textContent = bits.length ? bits.join(' · ') : 'يومه فاضي';
       main.appendChild(nm);
       main.appendChild(sub);
+
+      sharedItems.slice(0, 4).forEach(function (it) {
+        var chip = document.createElement('div');
+        chip.className = 'fam-item';
+        var tm = it.item_time ? arTime(it.item_time).split(' ')[0] + ' · ' : '';
+        chip.textContent = tm + it.title;
+        main.appendChild(chip);
+      });
+
       row.appendChild(em);
       row.appendChild(main);
       list.appendChild(row);
     });
 
-    $('family-empty').classList.toggle('hidden', others.length > 0);
+    $('family-empty').classList.toggle('hidden', state.profiles.length > 0);
 
-    /* free slots: from now (or 9:00) to 22:00 minus everyone's events */
+    /* free slots: now (or 9:00) to 22:00 minus every member's busy times */
     var now = new Date();
     var startMin = Math.max(9 * 60, now.getHours() * 60 + now.getMinutes());
     var endMin = 22 * 60;
     var busy = [];
-    today.filter(function (i) { return i.kind === 'event' && i.item_time; }).forEach(function (i) {
-      var s = minutesOf(i.item_time);
-      busy.push([s, s + 60]);
+    (state.busy || []).forEach(function (b) {
+      var s2 = minutesOf(b.t);
+      if (s2 !== null) busy.push([s2, s2 + 60]);
     });
     busy.sort(function (a, b) { return a[0] - b[0]; });
 
@@ -448,6 +479,7 @@
     $('f-date').value = item ? (item.item_date || todayISO()) : todayISO();
     $('f-time').value = item && item.item_time ? item.item_time.slice(0, 5) : '';
     setKind(state.kind);
+    setShare(item ? !!item.shared : false);
     $('sheet-delete').classList.toggle('hidden', !item);
     show($('backdrop'));
     show($('sheet'));
@@ -460,6 +492,16 @@
     state.editing = null;
   }
 
+  function setShare(v) {
+    state.shared = v;
+    document.querySelectorAll('#share-switch button').forEach(function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-share') === '1') === v);
+    });
+    $('share-hint').textContent = v
+      ? 'هيظهر باسمه للعيلة في تاب «العيلة».'
+      : 'مش هيظهر للعيلة — بس إنك مشغولة في الميعاد.';
+  }
+
   function setKind(k) {
     state.kind = k;
     document.querySelectorAll('#kind-switch button').forEach(function (b) {
@@ -469,6 +511,10 @@
 
   document.querySelectorAll('#kind-switch button').forEach(function (b) {
     b.addEventListener('click', function () { setKind(b.getAttribute('data-kind')); });
+  });
+
+  document.querySelectorAll('#share-switch button').forEach(function (b) {
+    b.addEventListener('click', function () { setShare(b.getAttribute('data-share') === '1'); });
   });
 
   $('sheet-close').addEventListener('click', closeSheet);
@@ -491,6 +537,7 @@
       notes: $('f-notes').value.trim() || null,
       item_date: date,
       item_time: kind === 'habit' ? null : time,
+      shared: !!state.shared,
       updated_at: new Date().toISOString()
     };
 
