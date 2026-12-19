@@ -126,6 +126,11 @@
     if (profQ.error) throw profQ.error;
     state.profiles = profQ.data || [];
     state.profile = state.profiles.filter(function (p) { return p.id === uid; })[0] || null;
+    if (!state.profile) {
+      var e = new Error('no-profile');
+      e.code = 'NO_PROFILE';
+      throw e;
+    }
 
     state.planId = await ensurePlan(uid);
 
@@ -525,6 +530,12 @@
       await loadAll();
       render();
     } catch (e) {
+      if (e && e.code === 'NO_PROFILE') {
+        try { await sb.auth.signOut(); } catch (ignore) {}
+        state.user = null; state.profile = null; state.items = []; state.profiles = [];
+        showLogin('الحساب ده مش متاح — سجّلي دخول تاني.');
+        return;
+      }
       toast('مشكلة في التحميل: ' + (e.message || e));
     }
   }
