@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F7F5F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="يومي">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<title>يومي</title>
+</head>
+<body>
+
+<!-- ===== تسجيل الدخول ===== -->
+<div id="login" class="screen hidden">
+  <div class="login-box">
+    <div class="logo">يومي</div>
+    <p class="login-sub">خطة البيت في مكان واحد</p>
+    <form id="login-form" autocomplete="on">
+      <label class="field">
+        <span>الإيميل</span>
+        <input id="login-email" type="email" inputmode="email" autocomplete="username" dir="ltr" required>
+      </label>
+      <label class="field">
+        <span>الباسورد</span>
+        <input id="login-password" type="password" autocomplete="current-password" dir="ltr" required>
+      </label>
+      <button class="btn-primary" type="submit" id="login-btn">دخول</button>
+      <p id="login-error" class="error hidden"></p>
+    </form>
+    <p class="login-note">التطبيق ده للعيلة بس — مفيش تسجيل جديد من هنا.</p>
+  </div>
+</div>
+
+<!-- ===== التطبيق ===== -->
+<div id="app" class="screen hidden">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="date" id="today-date">—</div>
+        <h1 id="greeting">النهاردة</h1>
+      </div>
+      <button id="menu-btn" class="avatar" aria-label="حسابي">🌷</button>
+    </div>
+    <p class="subline" id="subline"></p>
+  </header>
+
+  <main>
+    <section id="view-today">
+      <div class="hero" id="hero">
+        <div class="hero-label">أهم حاجة دلوقتي</div>
+        <div class="hero-title" id="hero-title">—</div>
+        <div class="hero-sub" id="hero-sub"></div>
+        <button class="hero-btn" id="hero-btn">خلصتها ✓</button>
+      </div>
+
+      <div class="progress">
+        <div class="bar"><i id="bar-fill"></i></div>
+        <div class="progress-text" id="progress-text">—</div>
+      </div>
+
+      <section class="card">
+        <h2>مهام <span class="badge" id="tasks-count">0</span></h2>
+        <ul id="tasks-list"></ul>
+        <div class="empty" id="tasks-empty">مفيش مهام للنهاردة — زوّدي واحدة من +</div>
+      </section>
+
+      <section class="card">
+        <h2>مواعيد النهاردة <span class="badge" id="events-count">0</span></h2>
+        <ul id="events-list"></ul>
+        <div class="empty" id="events-empty">مفيش مواعيد النهاردة</div>
+      </section>
+
+      <section class="card">
+        <h2>عادات النهاردة <span class="badge" id="habits-count">0</span></h2>
+        <div class="habits" id="habits-list"></div>
+        <div class="empty" id="habits-empty">لسه مفيش عادات</div>
+      </section>
+    </section>
+
+    <section id="view-family" class="hidden">
+      <div class="card">
+        <h2>العيلة</h2>
+        <ul id="family-list"></ul>
+        <div class="empty" id="family-empty">لسه محدش غيرك</div>
+      </div>
+      <div class="card">
+        <h2>أوقات الفراغ المشتركة</h2>
+        <div id="free-list" class="free-list"></div>
+        <p class="stub-note">ده بيحسب من المواعيد اللي مكتوبة هنا بس. حسابات بيشوي وكلارا هنجهزها بعدين، وكل واحد هيكتب يومه بنفسه.</p>
+      </div>
+    </section>
+  </main>
+
+  <button id="fab" aria-label="إضافة">+</button>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="today">
+      <span class="tab-ico">☀️</span><span>النهاردة</span>
+    </button>
+    <button class="tab" data-view="family">
+      <span class="tab-ico">👨‍👩‍👧</span><span>العيلة</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== شيت الإضافة/التعديل ===== -->
+<div id="backdrop" class="backdrop hidden"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-head">
+    <h3 id="sheet-title">حاجة جديدة</h3>
+    <button id="sheet-close" class="icon-btn" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="kind-switch" id="kind-switch">
+    <button data-kind="task" class="on">مهمة</button>
+    <button data-kind="event">ميعاد</button>
+    <button data-kind="habit">عادة</button>
+  </div>
+  <label class="field">
+    <span>اسمها</span>
+    <input id="f-title" type="text" placeholder="مثال: أتصلي بمدرسة كلارا">
+  </label>
+  <div class="field-row">
+    <label class="field">
+      <span>التاريخ</span>
+      <input id="f-date" type="date">
+    </label>
+    <label class="field">
+      <span>الساعة</span>
+      <input id="f-time" type="time">
+    </label>
+  </div>
+  <label class="field">
+    <span>ملاحظة (اختياري)</span>
+    <input id="f-notes" type="text" placeholder="">
+  </label>
+  <button class="btn-primary" id="sheet-save">حفظ</button>
+  <button class="btn-danger hidden" id="sheet-delete">امسحها</button>
+</div>
+
+<!-- ===== حسابي ===== -->
+<div id="menu" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-head">
+    <h3>حسابي</h3>
+    <button id="menu-close" class="icon-btn" aria-label="إغلاق">✕</button>
+  </div>
+  <p class="menu-line" id="menu-name">—</p>
+  <p class="menu-line muted" id="menu-email">—</p>
+  <button class="btn-ghost" id="logout-btn">خروج</button>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
