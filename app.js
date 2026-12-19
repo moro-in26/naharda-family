@@ -409,7 +409,7 @@
         var dot = document.createElement('span');
         dot.className = 'free-dot';
         var txt = document.createElement('span');
-        txt.innerHTML = '<b>' + arTime(fromMinutes(f[0])).split(' ')[0] + '</b> لحد <b>' + arTime(fromMinutes(f[1])).split(' ')[0] + '</b>';
+        txt.innerHTML = '<b>' + arTime(fromMinutes(f[0])) + '</b> لحد <b>' + arTime(fromMinutes(f[1])) + '</b>';
         row.appendChild(dot);
         row.appendChild(txt);
         fl.appendChild(row);
