@@ -492,14 +492,19 @@
     state.editing = null;
   }
 
+  function shareHint() {
+    if (state.shared) return 'هيظهر باسمه للعيلة في تاب «العيلة».';
+    return state.kind === 'event'
+      ? 'مش هيظهر للعيلة — بس وقتك هيبان إنك مشغولة.'
+      : 'مش هيظهر للعيلة.';
+  }
+
   function setShare(v) {
     state.shared = v;
     document.querySelectorAll('#share-switch button').forEach(function (b) {
       b.classList.toggle('on', (b.getAttribute('data-share') === '1') === v);
     });
-    $('share-hint').textContent = v
-      ? 'هيظهر باسمه للعيلة في تاب «العيلة».'
-      : 'مش هيظهر للعيلة — بس إنك مشغولة في الميعاد.';
+    $('share-hint').textContent = shareHint();
   }
 
   function setKind(k) {
@@ -507,6 +512,7 @@
     document.querySelectorAll('#kind-switch button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-kind') === k);
     });
+    if ($('share-hint')) $('share-hint').textContent = shareHint();
   }
 
   document.querySelectorAll('#kind-switch button').forEach(function (b) {
